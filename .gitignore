@@ -1,0 +1,6 @@
+# tijdelijke bestanden
+.DS_Store
+Thumbs.db
+*.log
+.prog_*
+.fails_*

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
+<title>Muziekverzameling</title>
+<style>
+  :root{
+    --bg:#14151a; --card:#1e2028; --card2:#252833; --txt:#e9eaef; --dim:#9aa0ad;
+    --accent:#e0a458; --accent2:#5aa9e6; --line:#2e313d; --hit:#3a3f4d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;line-height:1.35;overscroll-behavior-y:none}
+  header{position:sticky;top:0;z-index:20;background:rgba(20,21,26,.97);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px 8px}
+  .searchwrap{position:relative;display:flex;align-items:center}
+  #q{width:100%;padding:13px 40px 13px 42px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--txt);font-size:17px;outline:none}
+  #q:focus{border-color:var(--accent)}
+  .sicon{position:absolute;left:13px;font-size:18px;opacity:.6;pointer-events:none}
+  .clr{position:absolute;right:8px;background:var(--hit);border:none;color:var(--txt);
+    width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer;display:none;
+    align-items:center;justify-content:center}
+  .tabs{display:flex;gap:6px;margin-top:9px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:7px 13px;border-radius:20px;border:1px solid var(--line);
+    background:var(--card);color:var(--dim);font-size:14px;cursor:pointer;white-space:nowrap;
+    font-weight:600;transition:.12s}
+  .tab.on{background:var(--accent);color:#1a1305;border-color:var(--accent)}
+  .tab .n{opacity:.7;font-weight:400;margin-left:3px}
+  .tab.on .n{opacity:.85}
+  #meta{padding:8px 14px 2px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between}
+  #list{padding:6px 10px 90px}
+  .row{display:flex;align-items:center;gap:11px;padding:10px 8px;border-bottom:1px solid var(--line);
+    cursor:pointer;border-radius:8px}
+  .row:active{background:var(--card2)}
+  .thumb{width:46px;height:46px;flex:0 0 46px;border-radius:6px;background:var(--card2);
+    display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--dim);
+    overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .info{min-width:0;flex:1}
+  .ar{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ti{color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{flex:0 0 auto;font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;
+    background:var(--card2);color:var(--dim);text-transform:uppercase;letter-spacing:.3px}
+  .yr{flex:0 0 auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+  .empty{text-align:center;color:var(--dim);padding:60px 20px;font-size:15px}
+  mark{background:rgba(224,164,88,.35);color:#fff;border-radius:2px;padding:0 1px}
+  /* detail sheet */
+  .sheet{position:fixed;inset:0;z-index:40;display:none}
+  .sheet.open{display:block}
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+  .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
+    background:var(--card);border-radius:18px 18px 0 0;padding:0 0 30px;
+    animation:up .25s ease;-webkit-overflow-scrolling:touch}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .grip{width:38px;height:4px;background:var(--hit);border-radius:3px;margin:9px auto 4px}
+  .cover{width:100%;background:var(--bg);display:flex;justify-content:center;padding:16px}
+  .cover img{max-width:78%;max-height:46vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .cover .ph{width:60%;aspect-ratio:1;border-radius:10px;background:var(--card2);
+    display:flex;align-items:center;justify-content:center;font-size:60px;color:var(--dim)}
+  .dtitle{padding:6px 20px 2px;font-size:21px;font-weight:800;line-height:1.2}
+  .dartist{padding:0 20px;color:var(--accent);font-size:16px;font-weight:600;margin-bottom:10px}
+  .fields{padding:4px 20px}
+  .frow{display:flex;padding:9px 0;border-top:1px solid var(--line);gap:12px}
+  .fk{flex:0 0 108px;color:var(--dim);font-size:14px}
+  .fv{flex:1;font-size:15px;word-break:break-word}
+  .dbadge{display:inline-block;margin:2px 20px 0;font-size:11px;font-weight:700;padding:4px 9px;
+    border-radius:11px;background:var(--accent2);color:#06121d;text-transform:uppercase}
+  .closebtn{position:absolute;top:12px;right:14px;background:rgba(0,0,0,.4);border:none;
+    color:#fff;width:34px;height:34px;border-radius:50%;font-size:19px;cursor:pointer;z-index:2}
+</style>
+</head>
+<body>
+<header>
+  <div class="searchwrap">
+    <span class="sicon">🔍</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="off"
+      spellcheck="false" placeholder="Zoek artiest, titel, label, cat.nr…">
+    <button class="clr" id="clr" aria-label="wis">✕</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div id="meta"><span id="count"></span><span id="hint"></span></div>
+<div id="list"></div>
+
+<div class="sheet" id="sheet">
+  <div class="backdrop" id="backdrop"></div>
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+const COLLS=["all","cds","vinyl","zappa","bootlegs"];
+const LABELS={all:"Alles",cds:"CD",vinyl:"Vinyl",zappa:"Zappa",bootlegs:"Bootlegs"};
+let DATA={}, MANIFEST={}, cur="all", results=[], limit=80;
+
+const norm=s=>(s||"").toLowerCase()
+  .normalize("NFD").replace(/[̀-ͯ]/g,"")
+  .replace(/[^a-z0-9]+/g," ").trim();
+
+function buildSearch(r){ // gecombineerde zoekstring per album
+  r._s=norm([r.a,r.t,r.lbl,r.cat,r.y].join(" "));
+}
+
+async function load(){
+  const m=await fetch("manifest.json").then(r=>r.json());
+  MANIFEST=m;
+  const order=["cds","vinyl","zappa","bootlegs"];
+  for(const c of order){
+    DATA[c]=await fetch("data-"+c+".json").then(r=>r.json());
+    DATA[c].forEach(r=>{r._c=c;buildSearch(r);});
+  }
+  DATA.all=[].concat(...order.map(c=>DATA[c]));
+  renderTabs();
+  document.getElementById("q").addEventListener("input",onSearch);
+  document.getElementById("clr").addEventListener("click",()=>{
+    const q=document.getElementById("q");q.value="";q.focus();onSearch();});
+  document.getElementById("backdrop").addEventListener("click",closeSheet);
+  window.addEventListener("scroll",onScroll);
+  onSearch();
+}
+
+function renderTabs(){
+  const t=document.getElementById("tabs");t.innerHTML="";
+  COLLS.forEach(c=>{
+    const n=c==="all"?DATA.all.length:(MANIFEST[c]?MANIFEST[c].count:0);
+    const el=document.createElement("div");
+    el.className="tab"+(c===cur?" on":"");
+    el.innerHTML=LABELS[c]+' <span class="n">'+n+'</span>';
+    el.onclick=()=>{cur=c;renderTabs();onSearch();window.scrollTo(0,0);};
+    t.appendChild(el);
+  });
+}
+
+function onSearch(){
+  const raw=document.getElementById("q").value.trim();
+  document.getElementById("clr").style.display=raw?"flex":"none";
+  const terms=norm(raw).split(" ").filter(Boolean);
+  let pool=DATA[cur]||[];
+  if(terms.length===0){
+    results=pool;
+  }else{
+    results=pool.filter(r=>terms.every(t=>r._s.includes(t)));
+  }
+  limit=80;
+  render();
+}
+
+function hl(text,terms){
+  if(!terms.length)return esc(text);
+  let out=esc(text);
+  // markeer per term (case-insensitief, accent-tolerant via simpele check)
+  terms.forEach(t=>{
+    if(!t)return;
+    try{
+      const re=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+      out=out.replace(re,"<mark>$1</mark>");
+    }catch(e){}
+  });
+  return out;
+}
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const list=document.getElementById("list");
+  const terms=norm(document.getElementById("q").value).split(" ").filter(Boolean);
+  document.getElementById("count").textContent=
+    results.length+" album"+(results.length===1?"":"s");
+  document.getElementById("hint").textContent=
+    results.length>limit?("toont "+limit):"";
+  if(results.length===0){
+    list.innerHTML='<div class="empty">Niets gevonden.<br>Probeer een deel van de artiest of titel.</div>';
+    return;
+  }
+  const slice=results.slice(0,limit);
+  let html="";
+  for(const r of slice){
+    const badge=cur==="all"?'<span class="badge">'+LABELS[r._c]+'</span>':'';
+    const thumb=r.img
+      ?'<div class="thumb"><img loading="lazy" src="covers/'+r._c+'/'+r.id+'.jpg"></div>'
+      :'<div class="thumb">♫</div>';
+    html+='<div class="row" data-c="'+r._c+'" data-id="'+r.id+'">'
+      +thumb
+      +'<div class="info"><div class="ar">'+hl(r.a,terms)+'</div>'
+      +'<div class="ti">'+hl(r.t,terms)+'</div></div>'
+      +(r.y?'<span class="yr">'+r.y+'</span>':'')
+      +badge+'</div>';
+  }
+  list.innerHTML=html;
+  list.querySelectorAll(".row").forEach(el=>{
+    el.onclick=()=>openSheet(el.dataset.c,el.dataset.id);
+  });
+}
+
+function onScroll(){
+  if(results.length<=limit)return;
+  if(window.innerHeight+window.scrollY>=document.body.offsetHeight-600){
+    limit+=80;render();
+  }
+}
+
+function openSheet(c,id){
+  const r=DATA[c].find(x=>x.id===id);if(!r)return;
+  const cover=r.img
+    ?'<div class="cover"><img src="covers/'+c+'/'+id+'.jpg"></div>'
+    :'<div class="cover"><div class="ph">♫</div></div>';
+  const F=[];
+  const add=(k,v)=>{if(v)F.push('<div class="frow"><div class="fk">'+k+'</div><div class="fv">'+esc(v)+'</div></div>');};
+  add("Jaar",r.y);
+  add("Formaat",r.fmt);
+  add("Label",r.lbl);
+  add("Catalogusnr.",r.cat);
+  add("Land",r.cty);
+  add("Genre",r.gen);
+  const p=document.getElementById("panel");
+  p.innerHTML='<button class="closebtn" onclick="closeSheet()">✕</button>'
+    +'<div class="grip"></div>'+cover
+    +'<div class="dtitle">'+esc(r.t)+'</div>'
+    +'<div class="dartist">'+esc(r.a)+'</div>'
+    +'<span class="dbadge">'+LABELS[c]+'</span>'
+    +'<div class="fields">'+F.join("")+'</div>';
+  p.scrollTop=0;
+  document.getElementById("sheet").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeSheet(){
+  document.getElementById("sheet").classList.remove("open");
+  document.body.style.overflow="";
+}
+window.closeSheet=closeSheet;
+
+load();
+</script>
+</body>
+</html>

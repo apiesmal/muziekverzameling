@@ -1,0 +1,22 @@
+{
+  "vinyl": {
+    "label": "Vinyl",
+    "count": 2072,
+    "covers": 2020
+  },
+  "zappa": {
+    "label": "Zappa",
+    "count": 286,
+    "covers": 286
+  },
+  "bootlegs": {
+    "label": "Zappa Bootleg",
+    "count": 225,
+    "covers": 88
+  },
+  "cds": {
+    "label": "CD",
+    "count": 817,
+    "covers": 766
+  }
+}
